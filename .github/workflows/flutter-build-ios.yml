@@ -1,0 +1,44 @@
+name: Flutter Build iOS
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - uses: subosito/flutter-action@v2
+      with:
+        flutter-version: '3.3.1'
+    - run: flutter pub get
+
+    # Install iOS certificates and provisioning profile
+    - name: Install iOS certificates
+      uses: apple-actions/import-codesign-certs@v1
+      with:
+        p12-file-base64: ${{ secrets.IOS_CERTIFICATE_P12 }}
+        p12-password: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+
+    - name: Install provisioning profile
+      run: |
+        echo "${{ secrets.IOS_PROVISIONING_PROFILE }}" | base64 --decode > /tmp/profile.mobileprovision
+        mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+        cp /tmp/profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/
+
+    # Build iOS with signing
+    - run: flutter build ios --release
+
+    # Upload to Firebase App Distribution
+    - name: Upload to Firebase App Distribution
+      run: |
+        curl -sL https://firebase.tools | bash
+        firebase login:ci --no-localhost
+        firebase appdistribution:distribute build/ios/iphoneos/Runner.app \
+          --app ${{ secrets.FIREBASE_APP_ID }} \
+          --token ${{ secrets.FIREBASE_TOKEN }} \
+          --groups "testers" \
+          --release-notes "Automated build from GitHub Actions"
