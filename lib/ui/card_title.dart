@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 class CardTitle extends StatelessWidget {
   const CardTitle({
     super.key,
-    required this.title, required this.subtitle
+    required this.title,
+    required this.subtitle,
   });
 
   final String title;
@@ -17,14 +18,35 @@ class CardTitle extends StatelessWidget {
         color: const Color(0xFF171E2C),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(title,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
-          Text(subtitle, style: const TextStyle(color: Color(0xFF9AA5B5))),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: CupertinoColors.systemGrey.resolveFrom(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            CupertinoIcons.chevron_right,
+            color: CupertinoColors.systemGrey.resolveFrom(context),
+            size: 20,
+          ),
         ],
       ),
     );

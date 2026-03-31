@@ -1,99 +1,92 @@
+import 'dart:io';
+
 import 'package:ai_hub/api/http.dart';
 import 'package:ai_hub/screens/chart.dart';
 import 'package:ai_hub/screens/discover.dart';
 import 'package:ai_hub/screens/settings.dart';
 import 'package:ai_hub/screens/watch_list.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // 初始化 InAppWebView
+  if (Platform.isMacOS || Platform.isIOS || Platform.isAndroid) {
+    // await InAppWebViewController.setWebContentsDebuggingEnabled(true);
+  }
+  
   await httpClient.init();
-  runApp(const TradingViewStyleApp());
+  runApp(const AIHubApp());
 }
 
-class TradingViewStyleApp extends StatelessWidget {
-  const TradingViewStyleApp({super.key});
+class AIHubApp extends StatelessWidget {
+  const AIHubApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const CupertinoApp(
       debugShowCheckedModeBanner: false,
-      title: 'AI Hub Trading',
-      theme: ThemeData(
+      title: 'AI Hub',
+      theme: CupertinoThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF121722),
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF2C7CF6),
-          secondary: Color(0xFF1BC5BD),
-          surface: Color(0xFF191F2D),
-        ),
-        useMaterial3: true,
+        primaryColor: Color(0xFF2C7CF6),
+        scaffoldBackgroundColor: Color(0xFF121722),
+        barBackgroundColor: Color(0xFF1C1F26),
       ),
-      home: const HomeScreen(),
+      home: HomeScreen(),
     );
   }
 }
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  int _currentIndex = 0;
-  final List<Widget> _tabs = const [
-    WatchlistTab(),
-    ChartTab(),
-    DiscoverTab(),
-    ProfileTab(),
-  ];
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: IndexedStack(
-          index: _currentIndex,
-          children: _tabs,
-        ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        height: 70,
-        backgroundColor: const Color(0xFF0D121B),
-        selectedIndex: _currentIndex,
-        indicatorColor: const Color(0x222C7CF6),
-        onDestinationSelected: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.list_alt_outlined),
-            selectedIcon: Icon(Icons.list_alt),
+    return CupertinoTabScaffold(
+      tabBar: CupertinoTabBar(
+        backgroundColor: const Color(0xE6121722),
+        activeColor: const Color(0xFF2C7CF6),
+        inactiveColor: CupertinoColors.systemGrey,
+        height: 60,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.star),
             label: '自选',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.show_chart_outlined),
-            selectedIcon: Icon(Icons.show_chart),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.graph_square),
             label: '图表',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.compass),
             label: '发现',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.person),
             label: '我的',
           ),
         ],
       ),
+      tabBuilder: (context, index) {
+        return CupertinoTabView(
+          builder: (context) {
+            switch (index) {
+              case 0:
+                return const WatchlistTab();
+              case 1:
+                return const ChartTab();
+              case 2:
+                return const DiscoverTab();
+              case 3:
+                return const ProfileTab();
+              default:
+                return const WatchlistTab();
+            }
+          },
+        );
+      },
     );
   }
 }
-
-

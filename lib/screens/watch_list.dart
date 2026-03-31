@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 class WatchlistTab extends StatelessWidget {
   const WatchlistTab({super.key});
@@ -13,49 +12,114 @@ class WatchlistTab extends StatelessWidget {
       ('TSLA', '+1.88%', '212.74'),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Text(
-            '市场自选',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-          ),
-        ),
-        Expanded(
-          child: ListView.separated(
-            itemCount: items.length,
-            separatorBuilder: (_, __) =>
-                const Divider(height: 1, color: Color(0x1FFFFFFF)),
-            itemBuilder: (_, index) {
-              final item = items[index];
-              final isRise = item.$2.startsWith('+');
-              return ListTile(
-                title: Text(item.$1,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: const Text('24h'),
-                trailing: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(item.$3,
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                    Text(
-                      item.$2,
-                      style: TextStyle(
-                        color: isRise
-                            ? const Color(0xFF2BD47D)
-                            : const Color(0xFFFF5D5D),
-                      ),
-                    ),
-                  ],
+    return CupertinoPageScaffold(
+      backgroundColor: const Color(0xFF121722),
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Text(
+                '市场自选',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
                 ),
-              );
-            },
-          ),
+              ),
+            ),
+            Expanded(
+              child: ListView.separated(
+                itemCount: items.length,
+                separatorBuilder: (_, __) => Container(
+                  height: 0.5,
+                  color: CupertinoColors.white.withOpacity(0.1),
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                ),
+                itemBuilder: (_, index) {
+                  final item = items[index];
+                  final isRise = item.$2.startsWith('+');
+                  return _WatchlistItem(
+                    symbol: item.$1,
+                    change: item.$2,
+                    price: item.$3,
+                    isRise: isRise,
+                  );
+                },
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
+    );
+  }
+}
+
+class _WatchlistItem extends StatelessWidget {
+  const _WatchlistItem({
+    required this.symbol,
+    required this.change,
+    required this.price,
+    required this.isRise,
+  });
+
+  final String symbol;
+  final String change;
+  final String price;
+  final bool isRise;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                symbol,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '24h',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: CupertinoColors.systemGrey.resolveFrom(context),
+                ),
+              ),
+            ],
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                price,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                change,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: isRise
+                      ? const Color(0xFF34C759)
+                      : const Color(0xFFFF3B30),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

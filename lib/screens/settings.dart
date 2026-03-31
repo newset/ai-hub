@@ -1,6 +1,6 @@
 import 'package:ai_hub/api/http.dart';
 import 'package:ai_hub/ui/card_title.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -28,25 +28,31 @@ class _ProfileTabState extends State<ProfileTab> {
   Future<void> _showBaseUrlDialog() async {
     final controller = TextEditingController(text: _baseUrl);
     
-    final result = await showDialog<String>(
+    final result = await showCupertinoDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => CupertinoAlertDialog(
         title: const Text('接口地址设置'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            labelText: 'Base URL',
-            hintText: '例如: http://172.16.2.54',
-            border: OutlineInputBorder(),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: CupertinoTextField(
+            controller: controller,
+            placeholder: '例如: http://172.16.2.54',
+            keyboardType: TextInputType.url,
+            clearButtonMode: OverlayVisibilityMode.editing,
+            decoration: BoxDecoration(
+              color: CupertinoColors.systemGrey5.darkColor,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            padding: const EdgeInsets.all(12),
           ),
-          keyboardType: TextInputType.url,
         ),
         actions: [
-          TextButton(
+          CupertinoDialogAction(
             onPressed: () => Navigator.pop(context),
             child: const Text('取消'),
           ),
-          TextButton(
+          CupertinoDialogAction(
+            isDefaultAction: true,
             onPressed: () => Navigator.pop(context, controller.text),
             child: const Text('保存'),
           ),
@@ -59,53 +65,104 @@ class _ProfileTabState extends State<ProfileTab> {
       setState(() {
         _baseUrl = httpClient.baseUrl ?? result;
       });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('接口地址已更新')),
-        );
-      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        const CircleAvatar(
-          radius: 32,
-          child: Text('AI', style: TextStyle(fontWeight: FontWeight.w700)),
+    return CupertinoPageScaffold(
+      backgroundColor: const Color(0xFF121722),
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const SizedBox(height: 16),
+            const Center(
+              child: SizedBox(
+                width: 80,
+                height: 80,
+                child: CupertinoActivityIndicator(
+                  radius: 20,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Center(
+              child: Text(
+                'AI Trader',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            _buildBaseUrlCard(),
+            const SizedBox(height: 12),
+            const CardTitle(title: '账户设置', subtitle: '通知、隐私与设备管理'),
+            const SizedBox(height: 12),
+            const CardTitle(title: '订阅中心', subtitle: '查看 Pro 功能与到期时间'),
+            const SizedBox(height: 12),
+            const CardTitle(title: '帮助与反馈', subtitle: '常见问题与客服入口'),
+          ],
         ),
-        const SizedBox(height: 12),
-        const Center(
-          child: Text(
-            'AI Trader',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-          ),
-        ),
-        const SizedBox(height: 20),
-        _buildBaseUrlCard(),
-        const SizedBox(height: 12),
-        const CardTitle(title: '账户设置', subtitle: '通知、隐私与设备管理'),
-        const SizedBox(height: 12),
-        const CardTitle(title: '订阅中心', subtitle: '查看 Pro 功能与到期时间'),
-        const SizedBox(height: 12),
-        const CardTitle(title: '帮助与反馈', subtitle: '常见问题与客服入口'),
-      ],
+      ),
     );
   }
 
   Widget _buildBaseUrlCard() {
-    return Card(
-      child: ListTile(
-        leading: const Icon(Icons.api, color: Colors.blue),
-        title: const Text('接口地址'),
-        subtitle: Text(
-          _baseUrl,
-          style: TextStyle(color: Colors.grey[600], fontSize: 12),
+    return GestureDetector(
+      onTap: _showBaseUrlDialog,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF171E2C),
+          borderRadius: BorderRadius.circular(12),
         ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: _showBaseUrlDialog,
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2C7CF6).withOpacity(0.2),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                CupertinoIcons.antenna_radiowaves_left_right,
+                color: Color(0xFF2C7CF6),
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '接口地址',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _baseUrl,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: CupertinoColors.systemGrey.resolveFrom(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              CupertinoIcons.chevron_right,
+              color: CupertinoColors.systemGrey.resolveFrom(context),
+              size: 20,
+            ),
+          ],
+        ),
       ),
     );
   }
