@@ -15,7 +15,7 @@ class CardTitle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF171E2C),
+        color: CupertinoTheme.of(context).barBackgroundColor,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

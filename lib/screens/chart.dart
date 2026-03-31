@@ -132,11 +132,12 @@ class _ChartTabState extends State<ChartTab> {
       },
     );
 
+    final topBarColor = CupertinoTheme.of(context).barBackgroundColor;
     await _inAppBrowser!.openData(
       data: bridgeDemoHtml,
       settings: InAppBrowserClassSettings(
         browserSettings: InAppBrowserSettings(
-          toolbarTopBackgroundColor: const Color(0xFF121722),
+          toolbarTopBackgroundColor: topBarColor,
         ),
       ),
     );
@@ -150,14 +151,15 @@ class _ChartTabState extends State<ChartTab> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = CupertinoTheme.of(context);
     return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFF121722),
+      backgroundColor: theme.scaffoldBackgroundColor,
       child: SafeArea(
         child: Column(
           children: [
             Container(
               padding: const EdgeInsets.all(12),
-              color: const Color(0xFF101522),
+              color: theme.barBackgroundColor,
               child: Row(
                 children: [
                   Expanded(

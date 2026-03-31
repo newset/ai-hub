@@ -12,8 +12,9 @@ class WatchlistTab extends StatelessWidget {
       ('TSLA', '+1.88%', '212.74'),
     ];
 
+    final theme = CupertinoTheme.of(context);
     return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFF121722),
+      backgroundColor: theme.scaffoldBackgroundColor,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,7 +34,7 @@ class WatchlistTab extends StatelessWidget {
                 itemCount: items.length,
                 separatorBuilder: (_, __) => Container(
                   height: 0.5,
-                  color: CupertinoColors.white.withOpacity(0.1),
+                  color: CupertinoColors.systemGrey.resolveFrom(context).withOpacity(0.2),
                   margin: const EdgeInsets.symmetric(horizontal: 16),
                 ),
                 itemBuilder: (_, index) {

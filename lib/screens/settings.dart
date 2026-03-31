@@ -1,9 +1,17 @@
 import 'package:ai_hub/api/http.dart';
+import 'package:ai_hub/api/theme_manager.dart';
 import 'package:ai_hub/ui/card_title.dart';
 import 'package:flutter/cupertino.dart';
 
 class ProfileTab extends StatefulWidget {
-  const ProfileTab({super.key});
+  final AppThemeMode themeMode;
+  final ValueChanged<AppThemeMode> onThemeModeChanged;
+
+  const ProfileTab({
+    super.key,
+    required this.themeMode,
+    required this.onThemeModeChanged,
+  });
 
   @override
   State<ProfileTab> createState() => _ProfileTabState();
@@ -12,9 +20,12 @@ class ProfileTab extends StatefulWidget {
 class _ProfileTabState extends State<ProfileTab> {
   String _baseUrl = 'http://172.16.2.54';
 
+  AppThemeMode _selectedThemeMode = AppThemeMode.system;
+
   @override
   void initState() {
     super.initState();
+    _selectedThemeMode = widget.themeMode;
     _loadBaseUrl();
   }
 
@@ -71,7 +82,7 @@ class _ProfileTabState extends State<ProfileTab> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFF121722),
+      backgroundColor: CupertinoTheme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -99,6 +110,8 @@ class _ProfileTabState extends State<ProfileTab> {
             const SizedBox(height: 24),
             _buildBaseUrlCard(),
             const SizedBox(height: 12),
+            _buildThemeModeCard(context),
+            const SizedBox(height: 12),
             const CardTitle(title: '账户设置', subtitle: '通知、隐私与设备管理'),
             const SizedBox(height: 12),
             const CardTitle(title: '订阅中心', subtitle: '查看 Pro 功能与到期时间'),
@@ -106,6 +119,54 @@ class _ProfileTabState extends State<ProfileTab> {
             const CardTitle(title: '帮助与反馈', subtitle: '常见问题与客服入口'),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildThemeModeCard(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: CupertinoTheme.of(context).barBackgroundColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            '主题模式',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            '切换浅色 / 深色（默认跟随系统）',
+            style: TextStyle(fontSize: 12),
+          ),
+          const SizedBox(height: 12),
+          CupertinoSegmentedControl<AppThemeMode>(
+            children: const {
+              AppThemeMode.system: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Text('跟随系统'),
+              ),
+              AppThemeMode.light: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Text('浅色'),
+              ),
+              AppThemeMode.dark: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Text('深色'),
+              ),
+            },
+            groupValue: _selectedThemeMode,
+            onValueChanged: (value) {
+              setState(() {
+                _selectedThemeMode = value;
+              });
+              widget.onThemeModeChanged(value);
+            },
+          ),
+        ],
       ),
     );
   }

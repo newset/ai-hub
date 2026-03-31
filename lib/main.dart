@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:ai_hub/api/http.dart';
+import 'package:ai_hub/api/theme_manager.dart';
 import 'package:ai_hub/screens/chart.dart';
 import 'package:ai_hub/screens/discover.dart';
 import 'package:ai_hub/screens/settings.dart';
@@ -20,34 +21,89 @@ void main() async {
   runApp(const AIHubApp());
 }
 
-class AIHubApp extends StatelessWidget {
+class AIHubApp extends StatefulWidget {
   const AIHubApp({super.key});
 
   @override
+  State<AIHubApp> createState() => _AIHubAppState();
+}
+
+class _AIHubAppState extends State<AIHubApp> {
+  AppThemeMode _themeMode = AppThemeMode.system;
+  bool _isReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadThemeMode();
+  }
+
+  void _loadThemeMode() async {
+    final mode = await ThemeManager.loadThemeMode();
+    setState(() {
+      _themeMode = mode;
+      _isReady = true;
+    });
+  }
+
+  void _updateThemeMode(AppThemeMode mode) async {
+    await ThemeManager.saveThemeMode(mode);
+    setState(() {
+      _themeMode = mode;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const CupertinoApp(
+    if (!_isReady) {
+      return const CupertinoApp(
+        debugShowCheckedModeBanner: false,
+        home: CupertinoPageScaffold(
+          child: Center(child: CupertinoActivityIndicator()),
+        ),
+      );
+    }
+
+    return CupertinoApp(
       debugShowCheckedModeBanner: false,
       title: 'AI Hub',
-      theme: CupertinoThemeData(
+      theme: const CupertinoThemeData(
+        brightness: Brightness.light,
+        primaryColor: Color(0xFF2C7CF6),
+        scaffoldBackgroundColor: Color(0xFFF2F5FA),
+        barBackgroundColor: Color(0xFFFFFFFF),
+      ),
+      darkTheme: const CupertinoThemeData(
         brightness: Brightness.dark,
         primaryColor: Color(0xFF2C7CF6),
         scaffoldBackgroundColor: Color(0xFF121722),
         barBackgroundColor: Color(0xFF1C1F26),
       ),
-      home: HomeScreen(),
+      themeMode: _themeMode.toThemeMode(),
+      home: HomeScreen(
+        themeMode: _themeMode,
+        onThemeModeChanged: _updateThemeMode,
+      ),
     );
   }
 }
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final AppThemeMode themeMode;
+  final ValueChanged<AppThemeMode> onThemeModeChanged;
+
+  const HomeScreen({
+    super.key,
+    required this.themeMode,
+    required this.onThemeModeChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
     return CupertinoTabScaffold(
       tabBar: CupertinoTabBar(
-        backgroundColor: const Color(0xE6121722),
-        activeColor: const Color(0xFF2C7CF6),
+        backgroundColor: CupertinoTheme.of(context).barBackgroundColor.withOpacity(0.95),
+        activeColor: CupertinoTheme.of(context).primaryColor,
         inactiveColor: CupertinoColors.systemGrey,
         height: 60,
         items: const [
@@ -80,7 +136,10 @@ class HomeScreen extends StatelessWidget {
               case 2:
                 return const DiscoverTab();
               case 3:
-                return const ProfileTab();
+                return ProfileTab(
+                  themeMode: themeMode,
+                  onThemeModeChanged: onThemeModeChanged,
+                );
               default:
                 return const WatchlistTab();
             }
