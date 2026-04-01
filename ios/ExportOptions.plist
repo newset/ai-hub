@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>method</key>
-    <string>app-store</string>
+    <string>ad-hoc</string>
     <key>teamID</key>
     <string>TQKR4835D2</string>
     <key>provisioningProfiles</key>
