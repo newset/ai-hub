@@ -1,5 +1,4 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// HTTP 客户端封装，支持动态设置 baseUrl
@@ -10,11 +9,8 @@ class HttpClient {
 
   static const String _baseUrlKey = 'http_base_url';
   
+  late Dio _dio;
   String? _baseUrl;
-  Map<String, String> _defaultHeaders = {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-  };
 
   /// 获取当前 baseUrl
   String? get baseUrl => _baseUrl;
@@ -23,12 +19,33 @@ class HttpClient {
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     _baseUrl = prefs.getString(_baseUrlKey);
+    
+    _dio = Dio(BaseOptions(
+      baseUrl: _baseUrl ?? '',
+      connectTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(seconds: 30),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+    ));
+    
+    // 添加拦截器用于日志
+    _dio.interceptors.add(LogInterceptor(
+      request: false,
+      requestHeader: false,
+      requestBody: false,
+      responseHeader: false,
+      responseBody: false,
+      error: true,
+    ));
   }
 
   /// 设置 baseUrl 并保存到本地存储
   Future<void> setBaseUrl(String url) async {
     // 移除末尾斜杠
     _baseUrl = url.endsWith('/') ? url.substring(0, url.length - 1) : url;
+    _dio.options.baseUrl = _baseUrl!;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_baseUrlKey, _baseUrl!);
   }
@@ -36,23 +53,28 @@ class HttpClient {
   /// 清除 baseUrl
   Future<void> clearBaseUrl() async {
     _baseUrl = null;
+    _dio.options.baseUrl = '';
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_baseUrlKey);
   }
 
   /// 设置默认请求头
   void setDefaultHeaders(Map<String, String> headers) {
-    _defaultHeaders = {..._defaultHeaders, ...headers};
+    _dio.options.headers.addAll(headers);
   }
 
   /// 添加单个默认请求头
   void addDefaultHeader(String key, String value) {
-    _defaultHeaders[key] = value;
+    _dio.options.headers[key] = value;
   }
 
   /// 构建完整 URL
   String _buildUrl(String path) {
-    if (_baseUrl == null) {
+    // 如果是完整URL，直接返回
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      return path;
+    }
+    if (_baseUrl == null || _baseUrl!.isEmpty) {
       throw Exception('Base URL 未设置，请先调用 setBaseUrl()');
     }
     final normalizedPath = path.startsWith('/') ? path : '/$path';
@@ -60,132 +82,113 @@ class HttpClient {
   }
 
   /// GET 请求
-  Future<HttpResponse> get(
+  Future<Response> get(
     String path, {
     Map<String, String>? headers,
     Map<String, dynamic>? queryParameters,
   }) async {
-    final uri = Uri.parse(_buildUrl(path)).replace(
-      queryParameters: queryParameters?.map(
-        (key, value) => MapEntry(key, value.toString()),
-      ),
-    );
-    
-    final response = await http.get(
-      uri,
-      headers: {..._defaultHeaders, ...?headers},
-    );
-    
-    return HttpResponse.fromHttp(response);
+    try {
+      final response = await _dio.get(
+        _buildUrl(path),
+        queryParameters: queryParameters,
+        options: Options(headers: headers),
+      );
+      return response;
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
   }
 
   /// POST 请求
-  Future<HttpResponse> post(
+  Future<Response> post(
     String path, {
     Map<String, String>? headers,
     dynamic body,
   }) async {
-    final uri = Uri.parse(_buildUrl(path));
-    
-    final response = await http.post(
-      uri,
-      headers: {..._defaultHeaders, ...?headers},
-      body: body is String ? body : jsonEncode(body),
-    );
-    
-    return HttpResponse.fromHttp(response);
+    try {
+      final response = await _dio.post(
+        _buildUrl(path),
+        data: body,
+        options: Options(headers: headers),
+      );
+      return response;
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
   }
 
   /// PUT 请求
-  Future<HttpResponse> put(
+  Future<Response> put(
     String path, {
     Map<String, String>? headers,
     dynamic body,
   }) async {
-    final uri = Uri.parse(_buildUrl(path));
-    
-    final response = await http.put(
-      uri,
-      headers: {..._defaultHeaders, ...?headers},
-      body: body is String ? body : jsonEncode(body),
-    );
-    
-    return HttpResponse.fromHttp(response);
+    try {
+      final response = await _dio.put(
+        _buildUrl(path),
+        data: body,
+        options: Options(headers: headers),
+      );
+      return response;
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
   }
 
   /// DELETE 请求
-  Future<HttpResponse> delete(
+  Future<Response> delete(
     String path, {
     Map<String, String>? headers,
     dynamic body,
   }) async {
-    final uri = Uri.parse(_buildUrl(path));
-    
-    final response = await http.delete(
-      uri,
-      headers: {..._defaultHeaders, ...?headers},
-      body: body is String ? body : jsonEncode(body),
-    );
-    
-    return HttpResponse.fromHttp(response);
+    try {
+      final response = await _dio.delete(
+        _buildUrl(path),
+        data: body,
+        options: Options(headers: headers),
+      );
+      return response;
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
   }
 
   /// PATCH 请求
-  Future<HttpResponse> patch(
+  Future<Response> patch(
     String path, {
     Map<String, String>? headers,
     dynamic body,
   }) async {
-    final uri = Uri.parse(_buildUrl(path));
-    
-    final response = await http.patch(
-      uri,
-      headers: {..._defaultHeaders, ...?headers},
-      body: body is String ? body : jsonEncode(body),
-    );
-    
-    return HttpResponse.fromHttp(response);
-  }
-}
-
-/// HTTP 响应封装
-class HttpResponse {
-  final int statusCode;
-  final String body;
-  final Map<String, String> headers;
-
-  HttpResponse({
-    required this.statusCode,
-    required this.body,
-    required this.headers,
-  });
-
-  factory HttpResponse.fromHttp(http.Response response) {
-    return HttpResponse(
-      statusCode: response.statusCode,
-      body: response.body,
-      headers: response.headers,
-    );
+    try {
+      final response = await _dio.patch(
+        _buildUrl(path),
+        data: body,
+        options: Options(headers: headers),
+      );
+      return response;
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
   }
 
-  /// 是否成功 (2xx)
-  bool get isSuccess => statusCode >= 200 && statusCode < 300;
-
-  /// 解析 JSON 响应
-  dynamic get json {
-    if (body.isEmpty) return null;
-    return jsonDecode(body);
-  }
-
-  /// 解析 JSON 列表响应
-  List<dynamic> get jsonList {
-    if (body.isEmpty) return [];
-    return jsonDecode(body) as List<dynamic>;
-  }
-
-  @override
-  String toString() {
-    return 'HttpResponse(statusCode: $statusCode, body: $body)';
+  /// 处理 Dio 错误
+  Exception _handleDioError(DioException e) {
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+        return Exception('连接超时');
+      case DioExceptionType.sendTimeout:
+        return Exception('发送超时');
+      case DioExceptionType.receiveTimeout:
+        return Exception('接收超时');
+      case DioExceptionType.badResponse:
+        return Exception('HTTP 错误: ${e.response?.statusCode}');
+      case DioExceptionType.cancel:
+        return Exception('请求已取消');
+      case DioExceptionType.connectionError:
+        return Exception('连接错误: ${e.message}');
+      default:
+        return Exception('未知错误: ${e.message}');
+    }
   }
 }
 

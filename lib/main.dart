@@ -7,14 +7,15 @@ import 'package:ai_hub/screens/discover.dart';
 import 'package:ai_hub/screens/settings.dart';
 import 'package:ai_hub/screens/watch_list.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // 初始化 InAppWebView
-  if (Platform.isMacOS || Platform.isIOS || Platform.isAndroid) {
-    // await InAppWebViewController.setWebContentsDebuggingEnabled(true);
+  // Register WebView platform for macOS/iOS
+  if (Platform.isMacOS || Platform.isIOS) {
+    WebViewPlatform.instance = WebKitWebViewPlatform();
   }
   
   await httpClient.init();
@@ -53,6 +54,29 @@ class _AIHubAppState extends State<AIHubApp> {
     });
   }
 
+  Brightness _getEffectiveBrightness() {
+    switch (_themeMode) {
+      case AppThemeMode.light:
+        return Brightness.light;
+      case AppThemeMode.dark:
+        return Brightness.dark;
+      case AppThemeMode.system:
+        return WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    }
+  }
+
+  CupertinoThemeData _getTheme() {
+    final brightness = _getEffectiveBrightness();
+    final isDark = brightness == Brightness.dark;
+    
+    return CupertinoThemeData(
+      brightness: brightness,
+      primaryColor: const Color(0xFF2C7CF6),
+      scaffoldBackgroundColor: isDark ? const Color(0xFF121722) : const Color(0xFFF2F5FA),
+      barBackgroundColor: isDark ? const Color(0xFF1C1F26) : const Color(0xFFFFFFFF),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_isReady) {
@@ -67,19 +91,7 @@ class _AIHubAppState extends State<AIHubApp> {
     return CupertinoApp(
       debugShowCheckedModeBanner: false,
       title: 'AI Hub',
-      theme: const CupertinoThemeData(
-        brightness: Brightness.light,
-        primaryColor: Color(0xFF2C7CF6),
-        scaffoldBackgroundColor: Color(0xFFF2F5FA),
-        barBackgroundColor: Color(0xFFFFFFFF),
-      ),
-      darkTheme: const CupertinoThemeData(
-        brightness: Brightness.dark,
-        primaryColor: Color(0xFF2C7CF6),
-        scaffoldBackgroundColor: Color(0xFF121722),
-        barBackgroundColor: Color(0xFF1C1F26),
-      ),
-      themeMode: _themeMode.toThemeMode(),
+      theme: _getTheme(),
       home: HomeScreen(
         themeMode: _themeMode,
         onThemeModeChanged: _updateThemeMode,

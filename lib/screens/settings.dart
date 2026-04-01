@@ -51,7 +51,7 @@ class _ProfileTabState extends State<ProfileTab> {
             keyboardType: TextInputType.url,
             clearButtonMode: OverlayVisibilityMode.editing,
             decoration: BoxDecoration(
-              color: CupertinoColors.systemGrey5.darkColor,
+              color: CupertinoTheme.of(context).barBackgroundColor,
               borderRadius: BorderRadius.circular(8),
             ),
             padding: const EdgeInsets.all(12),
@@ -88,15 +88,6 @@ class _ProfileTabState extends State<ProfileTab> {
           padding: const EdgeInsets.all(16),
           children: [
             const SizedBox(height: 16),
-            const Center(
-              child: SizedBox(
-                width: 80,
-                height: 80,
-                child: CupertinoActivityIndicator(
-                  radius: 20,
-                ),
-              ),
-            ),
             const SizedBox(height: 12),
             const Center(
               child: Text(
@@ -137,11 +128,6 @@ class _ProfileTabState extends State<ProfileTab> {
             '主题模式',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 4),
-          const Text(
-            '切换浅色 / 深色（默认跟随系统）',
-            style: TextStyle(fontSize: 12),
-          ),
           const SizedBox(height: 12),
           CupertinoSegmentedControl<AppThemeMode>(
             children: const {
@@ -177,7 +163,7 @@ class _ProfileTabState extends State<ProfileTab> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFF171E2C),
+          color: CupertinoTheme.of(context).barBackgroundColor,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -185,12 +171,12 @@ class _ProfileTabState extends State<ProfileTab> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF2C7CF6).withOpacity(0.2),
+                color: CupertinoTheme.of(context).barBackgroundColor,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+              child: Icon(
                 CupertinoIcons.antenna_radiowaves_left_right,
-                color: Color(0xFF2C7CF6),
+                color: CupertinoTheme.of(context).primaryColor,
                 size: 24,
               ),
             ),
@@ -199,11 +185,12 @@ class _ProfileTabState extends State<ProfileTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     '接口地址',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
+                      color: CupertinoTheme.of(context).primaryColor,
                     ),
                   ),
                   const SizedBox(height: 4),

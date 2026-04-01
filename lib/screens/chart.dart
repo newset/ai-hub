@@ -2,30 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import "../bridge/demo.dart";
 import 'dart:convert';
-
-// macOS 自定义 InAppBrowser
-class MyInAppBrowser extends InAppBrowser {
-  final Function(InAppWebViewController) onBrowserReady;
-  final Function(String) onMessageReceived;
-
-  MyInAppBrowser({
-    required this.onBrowserReady,
-    required this.onMessageReceived,
-  });
-
-  @override
-  void onBrowserCreated() {
-    onBrowserReady(webViewController!);
-  }
-
-  @override
-  void onLoadStop(url) {
-    // 页面加载完成
-  }
-}
 
 class ChartTab extends StatefulWidget {
   const ChartTab({super.key});
@@ -35,21 +17,13 @@ class ChartTab extends StatefulWidget {
 }
 
 class _ChartTabState extends State<ChartTab> {
-  InAppWebViewController? _controller;
+  WebViewController? _controller;
   String _latestMessage = '等待 Web 消息...';
-  bool _isLoading = true;
-  MyInAppBrowser? _inAppBrowser;
 
-  // iOS 和 Android 支持 InAppWebView Widget
-  bool get _isInAppWebViewSupported {
+  // webview_flutter supports iOS, Android, and macOS
+  bool get _isWebViewSupported {
     if (kIsWeb) return false;
-    return Platform.isIOS || Platform.isAndroid;
-  }
-
-  // macOS 支持 InAppBrowser
-  bool get _isInAppBrowserSupported {
-    if (kIsWeb) return false;
-    return Platform.isMacOS;
+    return Platform.isIOS || Platform.isAndroid || Platform.isMacOS;
   }
 
   @override
@@ -59,26 +33,73 @@ class _ChartTabState extends State<ChartTab> {
   }
 
   Future<void> _initWebView() async {
-    if (Platform.isMacOS) {
-      // await InAppWebViewController.setWebContentsDebuggingEnabled(true);
+    try {
+      // Load baseUrl from settings
+      final prefs = await SharedPreferences.getInstance();
+      final baseUrl = prefs.getString('http_base_url') ?? 'http://172.16.2.54';
+      
+      // Platform-specific initialization
+      late final PlatformWebViewControllerCreationParams params;
+      
+      if (WebViewPlatform.instance is WebKitWebViewPlatform) {
+        // iOS and macOS use WKWebView
+        params = WebKitWebViewControllerCreationParams(
+          allowsInlineMediaPlayback: true,
+          mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
+        );
+      } else if (WebViewPlatform.instance is AndroidWebViewPlatform) {
+        // Android
+        params = const PlatformWebViewControllerCreationParams();
+      } else {
+        params = const PlatformWebViewControllerCreationParams();
+      }
+
+      _controller = WebViewController.fromPlatformCreationParams(params)
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..setNavigationDelegate(
+          NavigationDelegate(
+            onProgress: (int progress) {
+              // Update loading progress if needed
+            },
+            onPageStarted: (String url) {
+              // setState(() {
+              //   _isLoading = true;
+              // });
+            },
+            onPageFinished: (String url) {
+              // setState(() {
+              //   _isLoading = false;
+              // });
+            },
+            onWebResourceError: (WebResourceError error) {
+              debugPrint('WebView error: ${error.description}');
+            },
+          ),
+        )
+        ..addJavaScriptChannel(
+          'Bridge',
+          onMessageReceived: (JavaScriptMessage message) {
+            final parsed = _tryParse(message.message);
+            setState(() {
+              _latestMessage = parsed;
+            });
+          },
+        );
+        // ..loadHtmlString(bridgeDemoHtml);
+        final url = baseUrl;
+        await _controller!.loadRequest(Uri.parse(url));
+
+      // Enable debugging on Android
+      if (_controller!.platform is AndroidWebViewController) {
+        AndroidWebViewController.enableDebugging(true);
+      }
+
+      debugPrint('WebView controller initialized successfully');
+      setState(() {});
+    } catch (e, stackTrace) {
+      debugPrint('WebView initialization error: $e');
+      debugPrint('Stack trace: $stackTrace');
     }
-  }
-
-  void _onWebViewCreated(InAppWebViewController controller) {
-    _controller = controller;
-    
-    controller.addJavaScriptHandler(
-      handlerName: 'Bridge',
-      callback: (args) {
-        final message = args.first.toString();
-        final parsed = _tryParse(message);
-        setState(() {
-          _latestMessage = parsed;
-        });
-      },
-    );
-
-    controller.loadData(data: bridgeDemoHtml);
   }
 
   String _tryParse(String raw) {
@@ -95,58 +116,14 @@ class _ChartTabState extends State<ChartTab> {
   Future<void> _sendSymbolToWeb(String symbol) async {
     if (_controller == null) return;
     final escaped = jsonEncode(symbol);
-    await _controller!.evaluateJavascript(
-      source: 'window.appBridge.setSymbol($escaped);',
-    );
+    await _controller!.runJavaScript('window.appBridge.setSymbol($escaped);');
   }
 
   Future<void> _sendToastToWeb() async {
     if (_controller == null) return;
     const msg = '来自 Flutter 的消息';
     final escaped = jsonEncode(msg);
-    await _controller!.evaluateJavascript(
-      source: 'window.appBridge.showToast($escaped);',
-    );
-  }
-
-  // macOS: 打开 InAppBrowser
-  Future<void> _openInAppBrowser() async {
-    _inAppBrowser = MyInAppBrowser(
-      onBrowserReady: (controller) {
-        _controller = controller;
-        controller.addJavaScriptHandler(
-          handlerName: 'Bridge',
-          callback: (args) {
-            final message = args.first.toString();
-            final parsed = _tryParse(message);
-            setState(() {
-              _latestMessage = parsed;
-            });
-          },
-        );
-      },
-      onMessageReceived: (message) {
-        setState(() {
-          _latestMessage = message;
-        });
-      },
-    );
-
-    final topBarColor = CupertinoTheme.of(context).barBackgroundColor;
-    await _inAppBrowser!.openData(
-      data: bridgeDemoHtml,
-      settings: InAppBrowserClassSettings(
-        browserSettings: InAppBrowserSettings(
-          toolbarTopBackgroundColor: topBarColor,
-        ),
-      ),
-    );
-  }
-
-  @override
-  void dispose() {
-    _inAppBrowser?.close();
-    super.dispose();
+    await _controller!.runJavaScript('window.appBridge.showToast($escaped);');
   }
 
   @override
@@ -176,25 +153,31 @@ class _ChartTabState extends State<ChartTab> {
                   const SizedBox(width: 8),
                   CupertinoButton(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    color: const Color(0xFF2C7CF6).withOpacity(0.2),
+                    color: CupertinoTheme.of(context).barBackgroundColor.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(8),
                     onPressed: _controller != null
                         ? () => _sendSymbolToWeb('BTCUSDT')
                         : null,
-                    child: const Text(
+                    child: Text(
                       '切换 BTC',
-                      style: TextStyle(fontSize: 14),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: CupertinoTheme.of(context).primaryColor,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   CupertinoButton(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    color: const Color(0xFF2C7CF6),
+                    color: CupertinoTheme.of(context).barBackgroundColor,
                     borderRadius: BorderRadius.circular(8),
                     onPressed: _controller != null ? _sendToastToWeb : null,
-                    child: const Text(
+                    child: Text(
                       '发消息',
-                      style: TextStyle(fontSize: 14),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: CupertinoTheme.of(context).primaryColor,
+                      ),
                     ),
                   ),
                 ],
@@ -210,83 +193,23 @@ class _ChartTabState extends State<ChartTab> {
   }
 
   Widget _buildWebView() {
-    // iOS/Android: 使用 InAppWebView Widget
-    if (_isInAppWebViewSupported) {
-      return Stack(
-        children: [
-          InAppWebView(
-            initialSettings: InAppWebViewSettings(
-              javaScriptEnabled: true,
-              mediaPlaybackRequiresUserGesture: false,
-              allowsInlineMediaPlayback: true,
-            ),
-            onWebViewCreated: _onWebViewCreated,
-            onLoadStop: (controller, url) {
-              setState(() {
-                _isLoading = false;
-              });
-            },
-            onReceivedError: (controller, request, error) {
-              debugPrint('WebView error: $error');
-            },
-          ),
-          if (_isLoading)
-            const Center(
-              child: CupertinoActivityIndicator(
-                radius: 14,
-              ),
-            ),
-        ],
-      );
+    if (!_isWebViewSupported) {
+      return _buildUnsupportedPlaceholder();
     }
 
-    // macOS: 显示打开浏览器按钮
-    if (_isInAppBrowserSupported) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              CupertinoIcons.graph_square,
-              size: 64,
-              color: CupertinoColors.systemGrey.resolveFrom(context),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '图表视图',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: CupertinoColors.systemGrey.resolveFrom(context),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '点击下方按钮打开图表浏览器',
-              style: TextStyle(
-                fontSize: 14,
-                color: CupertinoColors.systemGrey2.resolveFrom(context),
-              ),
-            ),
-            const SizedBox(height: 24),
-            CupertinoButton.filled(
-              onPressed: _openInAppBrowser,
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(CupertinoIcons.graph_circle),
-                  SizedBox(width: 8),
-                  Text('打开图表'),
-                ],
-              ),
-            ),
-          ],
+    if (_controller == null) {
+      return const Center(
+        child: CupertinoActivityIndicator(
+          radius: 14,
         ),
       );
     }
 
-    // 不支持的平台
-    return _buildUnsupportedPlaceholder();
+    return Stack(
+      children: [
+        WebViewWidget(controller: _controller!),
+      ],
+    );
   }
 
   Widget _buildUnsupportedPlaceholder() {
