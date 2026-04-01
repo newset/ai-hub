@@ -31,7 +31,7 @@ jobs:
         cp /tmp/profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/
 
     # Build iOS with signing
-    - run: flutter build ios --release
+    - run: flutter build ipa
 
     # Upload to Firebase App Distribution
     - name: Upload to Firebase App Distribution
