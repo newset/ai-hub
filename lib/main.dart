@@ -73,13 +73,7 @@ class _AIHubAppState extends State<AIHubApp> {
         scaffoldBackgroundColor: Color(0xFFF2F5FA),
         barBackgroundColor: Color(0xFFFFFFFF),
       ),
-      darkTheme: const CupertinoThemeData(
-        brightness: Brightness.dark,
-        primaryColor: Color(0xFF2C7CF6),
-        scaffoldBackgroundColor: Color(0xFF121722),
-        barBackgroundColor: Color(0xFF1C1F26),
-      ),
-      themeMode: _themeMode.toThemeMode(),
+      // themeMode: _themeMode.toThemeMode(),
       home: HomeScreen(
         themeMode: _themeMode,
         onThemeModeChanged: _updateThemeMode,
