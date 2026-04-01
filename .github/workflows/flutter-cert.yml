@@ -11,6 +11,11 @@ jobs:
     runs-on: macos-latest
     environment: Dev
     steps:
+    - name: Debug certificate (remove after fixing)
+      run: |
+        echo "${{ secrets.IOS_CERTIFICATE_P12 }}" | base64 --decode > /tmp/test.p12
+        file /tmp/test.p12
+        openssl pkcs12 -in /tmp/test.p12 -info -noout || echo "Invalid P12"
 
     - name: Install iOS certificates
       uses: apple-actions/import-codesign-certs@v1
