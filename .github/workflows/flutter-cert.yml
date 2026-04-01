@@ -14,16 +14,16 @@ jobs:
     - name: Debug certificate (remove after fixing)
       run: |
         echo "Length from GitHub:"
-        echo "${{ secrets.IOS_CERTIFICATE_P12 }}" | wc -c
+        echo "${{ secrets.IOS_CERTIFICATE_P12 }}" | tr -d '\n' | wc -c
         echo ""
         echo "First 100 chars from GitHub:"
-        echo "${{ secrets.IOS_CERTIFICATE_P12 }}" | head -c 100
+        echo "${{ secrets.IOS_CERTIFICATE_P12 }}" | tr -d '\n' | head -c 100
         echo ""
         echo "Last 100 chars from GitHub:"
-        echo "${{ secrets.IOS_CERTIFICATE_P12 }}" | tail -c 100
+        echo "${{ secrets.IOS_CERTIFICATE_P12 }}" | tr -d '\n' | tail -c 100
         echo ""
         echo "Expected length: 4340"
-        echo "${{ secrets.IOS_CERTIFICATE_P12 }}" | base64 --decode > /tmp/test.p12
+        echo "${{ secrets.IOS_CERTIFICATE_P12 }}" | tr -d '\n' | base64 --decode > /tmp/test.p12
         file /tmp/test.p12
         openssl pkcs12 -in /tmp/test.p12 -info -noout || echo "Invalid P12"
 
@@ -35,6 +35,6 @@ jobs:
 
     - name: Install provisioning profile
       run: |
-        echo "${{ secrets.IOS_PROVISIONING_PROFILE }}" | base64 --decode > /tmp/profile.mobileprovision
+        echo "${{ secrets.IOS_PROVISIONING_PROFILE }}" | tr -d '\n' | base64 --decode > /tmp/profile.mobileprovision
         mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
         cp /tmp/profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/
