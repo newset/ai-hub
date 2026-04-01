@@ -1,4 +1,4 @@
-name: Flutter Build iOS
+name: Flutter Install Certificates
 
 on:
   push:
