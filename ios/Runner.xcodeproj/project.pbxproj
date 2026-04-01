@@ -489,7 +489,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = TQKR4835D2.app.carambola8723.scorpius1506;
+				PRODUCT_BUNDLE_IDENTIFIER = app.carambola8723.scorpius1506;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "00008120-001018D022C2601E17DCSE";
@@ -678,7 +678,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = TQKR4835D2.app.carambola8723.scorpius1506;
+				PRODUCT_BUNDLE_IDENTIFIER = app.carambola8723.scorpius1506;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "00008120-001018D022C2601E17DCSE";
@@ -707,7 +707,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = TQKR4835D2.app.carambola8723.scorpius1506;
+				PRODUCT_BUNDLE_IDENTIFIER = app.carambola8723.scorpius1506;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "00008120-001018D022C2601E17DCSE";
