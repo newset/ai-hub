@@ -27,11 +27,18 @@ jobs:
     - name: Install provisioning profile
       run: |
         echo "${{ secrets.IOS_PROVISIONING_PROFILE }}" | base64 --decode > /tmp/profile.mobileprovision
+        
+        # 获取 UUID
+        UUID=$(security cms -D -i /tmp/profile.mobileprovision | \
+          plutil -extract UUID raw -)
+        
         mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-        cp /tmp/profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/
+        cp /tmp/profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/$UUID.mobileprovision
 
-    # Build iOS with signing
-    - run: flutter build ipa
+    - name: Build IPA
+      run: |
+        flutter build ipa \
+          --export-options-plist=ios/ExportOptions.plist
 
     # Upload to Firebase App Distribution
     - name: Upload to Firebase App Distribution
