@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.luo.ai.trader</string>
+	<string>app.carambola8723.scorpius1506</string>
 	<key>PROJECT_ID</key>
 	<string>aihub-9a57a</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:610893771342:ios:0eabc744d8b251115a891f</string>
+	<string>1:610893771342:ios:91387904f529f3e15a891f</string>
 </dict>
 </plist>
