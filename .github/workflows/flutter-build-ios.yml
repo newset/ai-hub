@@ -29,16 +29,21 @@ jobs:
         echo "${{ secrets.IOS_PROVISIONING_PROFILE }}" | base64 --decode > /tmp/profile.mobileprovision
         
         # 获取 UUID
-        UUID=$(security cms -D -i /tmp/profile.mobileprovision | \
+        UUID=$(security cms -D -i /tmp/profile.mobileprovision | 
           plutil -extract UUID raw -)
         
         mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
         cp /tmp/profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/$UUID.mobileprovision
 
+    - name: Increment Build Number
+      run: echo "##[set-output name=build_number;]$((GITHUB_RUN_NUMBER))"
+      id: setbuildnumber
+
     - name: Build IPA
       run: |
         flutter build ipa \
-          --export-options-plist=ios/ExportOptions.plist
+          --export-options-plist=ios/ExportOptions.plist \
+          --build-number=${{ steps.setbuildnumber.outputs.build_number }}
 
     # Upload to Firebase App Distribution
     - name: Upload to Firebase App Distribution
