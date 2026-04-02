@@ -1,23 +1,27 @@
 import 'dart:io';
 
 import 'package:ai_hub/api/http.dart';
+import 'package:ai_hub/api/settings_manager.dart';
 import 'package:ai_hub/api/theme_manager.dart';
 import 'package:ai_hub/screens/chart.dart';
 import 'package:ai_hub/screens/discover.dart';
 import 'package:ai_hub/screens/settings.dart';
 import 'package:ai_hub/screens/watch_list.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Register WebView platform for macOS/iOS
   if (Platform.isMacOS || Platform.isIOS) {
     WebViewPlatform.instance = WebKitWebViewPlatform();
   }
-  
+
+  await settingsManager.init();
   await httpClient.init();
   runApp(const AIHubApp());
 }
@@ -68,20 +72,27 @@ class _AIHubAppState extends State<AIHubApp> {
   CupertinoThemeData _getTheme() {
     final brightness = _getEffectiveBrightness();
     final isDark = brightness == Brightness.dark;
-    
+
     return CupertinoThemeData(
       brightness: brightness,
       primaryColor: const Color(0xFF2C7CF6),
-      scaffoldBackgroundColor: isDark ? const Color(0xFF121722) : const Color(0xFFF2F5FA),
-      barBackgroundColor: isDark ? const Color(0xFF1C1F26) : const Color(0xFFFFFFFF),
+      scaffoldBackgroundColor:
+          isDark ? const Color(0xFF121722) : const Color(0xFFF2F5FA),
+      barBackgroundColor:
+          isDark ? const Color(0xFF1C1F26) : const Color(0xFFFFFFFF),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     if (!_isReady) {
-      return const CupertinoApp(
+      return const MaterialApp(
         debugShowCheckedModeBanner: false,
+        localizationsDelegates: [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         home: CupertinoPageScaffold(
           child: Center(child: CupertinoActivityIndicator()),
         ),
@@ -92,6 +103,11 @@ class _AIHubAppState extends State<AIHubApp> {
       debugShowCheckedModeBanner: false,
       title: 'AI Hub',
       theme: _getTheme(),
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: HomeScreen(
         themeMode: _themeMode,
         onThemeModeChanged: _updateThemeMode,
@@ -114,7 +130,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return CupertinoTabScaffold(
       tabBar: CupertinoTabBar(
-        backgroundColor: CupertinoTheme.of(context).barBackgroundColor.withOpacity(0.95),
+        backgroundColor:
+            CupertinoTheme.of(context).barBackgroundColor.withOpacity(0.95),
         activeColor: CupertinoTheme.of(context).primaryColor,
         inactiveColor: CupertinoColors.systemGrey,
         height: 60,

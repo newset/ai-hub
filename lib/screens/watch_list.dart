@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:ai_hub/api/settings_manager.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../api/http.dart';
@@ -12,7 +13,6 @@ class WatchlistTab extends StatefulWidget {
 }
 
 class _WatchlistTabState extends State<WatchlistTab> {
-
   late Future<List<WatchlistItem>> _watchlistFuture;
 
   @override
@@ -31,7 +31,11 @@ class _WatchlistTabState extends State<WatchlistTab> {
   // get watchlist items from API
   Future<List<WatchlistItem>> getWatchlistItems() async {
     final client = HttpClient();
-    final response = await client.get('http://localhost:3000/api/udf/main_symbols');
+    String? baseUrl = settingsManager.getSetting<String>('base_url');
+    if (baseUrl == null) {
+      throw Exception('base_url setting not found');
+    }
+    final response = await client.get('$baseUrl/api/udf/main_symbols');
     final List data = response.data["data"];
     return data.map((item) => WatchlistItem.fromJson(item)).toList();
   }
@@ -81,7 +85,9 @@ class _WatchlistTabState extends State<WatchlistTab> {
                       itemCount: items.length,
                       separatorBuilder: (_, __) => Container(
                         height: 0.5,
-                        color: CupertinoColors.systemGrey.resolveFrom(context).withOpacity(0.2),
+                        color: CupertinoColors.systemGrey
+                            .resolveFrom(context)
+                            .withOpacity(0.2),
                         margin: const EdgeInsets.symmetric(horizontal: 16),
                       ),
                       itemBuilder: (_, index) {
