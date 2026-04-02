@@ -31,9 +31,9 @@ class _WatchlistTabState extends State<WatchlistTab> {
   // get watchlist items from API
   Future<List<WatchlistItem>> getWatchlistItems() async {
     final client = HttpClient();
-    String? baseUrl = settingsManager.getSetting<String>('base_url');
+    String? baseUrl = settingsManager.getSetting<String>(SettingKey.baseUrl.name);
     if (baseUrl == null) {
-      throw Exception('base_url setting not found');
+      throw Exception('baseUrl setting not found');
     }
     final response = await client.get('$baseUrl/api/udf/main_symbols');
     final List data = response.data["data"];

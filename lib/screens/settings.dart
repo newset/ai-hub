@@ -1,4 +1,5 @@
 import 'package:ai_hub/api/http.dart';
+import 'package:ai_hub/api/settings_manager.dart';
 import 'package:ai_hub/api/theme_manager.dart';
 import 'package:ai_hub/ui/card_title.dart';
 import 'package:flutter/cupertino.dart';
@@ -18,7 +19,7 @@ class ProfileTab extends StatefulWidget {
 }
 
 class _ProfileTabState extends State<ProfileTab> {
-  String _baseUrl = 'http://172.16.2.54';
+  String? _baseUrl = settingsManager.getSetting<String>(SettingKey.baseUrl.name);
 
   AppThemeMode _selectedThemeMode = AppThemeMode.system;
 
@@ -26,14 +27,6 @@ class _ProfileTabState extends State<ProfileTab> {
   void initState() {
     super.initState();
     _selectedThemeMode = widget.themeMode;
-    _loadBaseUrl();
-  }
-
-  Future<void> _loadBaseUrl() async {
-    await httpClient.init();
-    setState(() {
-      _baseUrl = httpClient.baseUrl ?? 'http://172.16.2.54';
-    });
   }
 
   Future<void> _showBaseUrlDialog() async {
@@ -72,7 +65,7 @@ class _ProfileTabState extends State<ProfileTab> {
     );
 
     if (result != null && result.isNotEmpty) {
-      await httpClient.setBaseUrl(result);
+      await settingsManager.setSetting(SettingKey.baseUrl.name, result);
       setState(() {
         _baseUrl = httpClient.baseUrl ?? result;
       });
@@ -195,7 +188,7 @@ class _ProfileTabState extends State<ProfileTab> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    _baseUrl,
+                    _baseUrl ?? '',
                     style: TextStyle(
                       fontSize: 12,
                       color: CupertinoColors.systemGrey.resolveFrom(context),

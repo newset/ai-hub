@@ -1,3 +1,4 @@
+import 'package:ai_hub/api/settings_manager.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -7,8 +8,6 @@ class HttpClient {
   factory HttpClient() => _instance;
   HttpClient._internal();
 
-  static const String _baseUrlKey = 'http_base_url';
-  
   late Dio _dio;
   String? _baseUrl;
 
@@ -17,8 +16,7 @@ class HttpClient {
 
   /// 初始化，从本地存储加载 baseUrl
   Future<void> init() async {
-    final prefs = await SharedPreferences.getInstance();
-    _baseUrl = prefs.getString(_baseUrlKey);
+    _baseUrl = settingsManager.getSetting<String>(SettingKey.baseUrl.name);
     
     _dio = Dio(BaseOptions(
       baseUrl: _baseUrl ?? '',
@@ -39,23 +37,6 @@ class HttpClient {
       responseBody: false,
       error: true,
     ));
-  }
-
-  /// 设置 baseUrl 并保存到本地存储
-  Future<void> setBaseUrl(String url) async {
-    // 移除末尾斜杠
-    _baseUrl = url.endsWith('/') ? url.substring(0, url.length - 1) : url;
-    _dio.options.baseUrl = _baseUrl!;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_baseUrlKey, _baseUrl!);
-  }
-
-  /// 清除 baseUrl
-  Future<void> clearBaseUrl() async {
-    _baseUrl = null;
-    _dio.options.baseUrl = '';
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_baseUrlKey);
   }
 
   /// 设置默认请求头

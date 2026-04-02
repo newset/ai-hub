@@ -7,7 +7,8 @@ enum SettingKey {
 
 Map<String, dynamic> defaultSettings = {
   SettingKey.userName.name: 'admin',
-  SettingKey.baseUrl.name: 'http://172.16.2.54',
+  SettingKey.baseUrl.name: 'http://172.16.2.54:3000',
+  // SettingKey.baseUrl.name: 'http://127.0.0.1:3000',
 };
 
 /// 全局设置管理类，统一管理应用配置项的读取与保存
@@ -36,7 +37,7 @@ class SettingsManager {
   /// 获取设置项，支持 String, bool, int, double, List<String>
   T? getSetting<T>(String key) {
     _checkInitialized();
-    if (!_prefs.containsKey(key)) return null;
+    if (!_prefs.containsKey(key)) return defaultSettings[key] as T?;
 
     if (T == String) return _prefs.getString(key) as T?;
     if (T == bool) return _prefs.getBool(key) as T?;
