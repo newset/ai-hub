@@ -44,6 +44,7 @@ dependencies:
   flutter_inappwebview: ^6.0.0
   dio: ^5.9.2
   get: ^4.7.3
+  flutter_launcher_icons: ^0.14.4
 
 dev_dependencies:
   flutter_test:

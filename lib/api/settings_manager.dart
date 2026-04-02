@@ -5,6 +5,11 @@ enum SettingKey {
   baseUrl,
 }
 
+Map<String, dynamic> defaultSettings = {
+  SettingKey.userName.name: 'admin',
+  SettingKey.baseUrl.name: 'http://172.16.2.54',
+};
+
 /// 全局设置管理类，统一管理应用配置项的读取与保存
 class SettingsManager {
   static final SettingsManager _instance = SettingsManager._internal();
@@ -44,7 +49,7 @@ class SettingsManager {
 
   /// 获取设置项，带默认值
   T getSettingWithDefault<T>(String key, T defaultValue) {
-    return getSetting<T>(key) ?? defaultValue;
+    return getSetting<T>(key) ?? defaultSettings[key] as T? ?? defaultValue;
   }
 
   /// 保存设置项
