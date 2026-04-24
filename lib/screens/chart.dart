@@ -36,11 +36,12 @@ class _ChartTabState extends State<ChartTab> {
     try {
       // Load baseUrl from settings
       final prefs = await SharedPreferences.getInstance();
-      final baseUrl = prefs.getString('http_base_url') ?? 'http://172.16.2.54';
-      
+      final baseUrl =
+          prefs.getString('http_base_url') ?? 'http://172.20.245.182';
+
       // Platform-specific initialization
       late final PlatformWebViewControllerCreationParams params;
-      
+
       if (WebViewPlatform.instance is WebKitWebViewPlatform) {
         // iOS and macOS use WKWebView
         params = WebKitWebViewControllerCreationParams(
@@ -85,9 +86,9 @@ class _ChartTabState extends State<ChartTab> {
             });
           },
         );
-        // ..loadHtmlString(bridgeDemoHtml);
-        final url = baseUrl;
-        await _controller!.loadRequest(Uri.parse(url));
+      // ..loadHtmlString(bridgeDemoHtml);
+      final url = baseUrl;
+      await _controller!.loadRequest(Uri.parse(url));
 
       // Enable debugging on Android
       if (_controller!.platform is AndroidWebViewController) {
@@ -152,8 +153,11 @@ class _ChartTabState extends State<ChartTab> {
                   ),
                   const SizedBox(width: 8),
                   CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    color: CupertinoTheme.of(context).barBackgroundColor.withOpacity(0.2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    color: CupertinoTheme.of(context)
+                        .barBackgroundColor
+                        .withOpacity(0.2),
                     borderRadius: BorderRadius.circular(8),
                     onPressed: _controller != null
                         ? () => _sendSymbolToWeb('BTCUSDT')
@@ -168,7 +172,8 @@ class _ChartTabState extends State<ChartTab> {
                   ),
                   const SizedBox(width: 8),
                   CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     color: CupertinoTheme.of(context).barBackgroundColor,
                     borderRadius: BorderRadius.circular(8),
                     onPressed: _controller != null ? _sendToastToWeb : null,

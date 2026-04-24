@@ -19,7 +19,8 @@ class ProfileTab extends StatefulWidget {
 }
 
 class _ProfileTabState extends State<ProfileTab> {
-  String? _baseUrl = settingsManager.getSetting<String>(SettingKey.baseUrl.name);
+  String? _baseUrl =
+      settingsManager.getSetting<String>(SettingKey.baseUrl.name);
 
   AppThemeMode _selectedThemeMode = AppThemeMode.system;
 
@@ -31,7 +32,7 @@ class _ProfileTabState extends State<ProfileTab> {
 
   Future<void> _showBaseUrlDialog() async {
     final controller = TextEditingController(text: _baseUrl);
-    
+
     final result = await showCupertinoDialog<String>(
       context: context,
       builder: (context) => CupertinoAlertDialog(
@@ -40,7 +41,7 @@ class _ProfileTabState extends State<ProfileTab> {
           padding: const EdgeInsets.only(top: 12),
           child: CupertinoTextField(
             controller: controller,
-            placeholder: '例如: http://172.16.2.54',
+            placeholder: '例如: http://172.20.245.182',
             keyboardType: TextInputType.url,
             clearButtonMode: OverlayVisibilityMode.editing,
             decoration: BoxDecoration(
